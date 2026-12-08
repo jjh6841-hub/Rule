@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import CategoryTag from './CategoryTag'
 import { statusStyles } from '../data/mockLaws'
+import { isBoilerplateBenefit } from '../lib/lawText'
 
 const BASE_CLASS = `group block bg-white rounded-2xl border border-gray-100 p-5 shadow-sm
   hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer`
@@ -29,8 +30,8 @@ export default function LawCard({ law }) {
         {law.summary}
       </p>
 
-      {/* 혜택 박스 */}
-      {law.benefit && (
+      {/* 혜택 박스 (안내 문장은 혜택이 아니므로 표시하지 않음) */}
+      {law.benefit && !isBoilerplateBenefit(law.benefit) && (
         <div className="bg-blue-50 rounded-xl px-4 py-3 mb-4">
           <p className="text-xs font-semibold text-[#1a3c6e] mb-1 flex items-center gap-1">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

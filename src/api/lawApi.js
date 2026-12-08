@@ -168,7 +168,7 @@ export function transformDetail(raw, mst) {
   const reason = (Array.isArray(reasonBlocks) ? reasonBlocks : [reasonBlocks])
     .flat()
     .map((s) => String(s).trim())
-    .filter((s) => s && !s.startsWith('<법제처 제공>'))
+    .filter((s) => s && !s.startsWith('<법제처 제공>') && !s.startsWith('◇'))
 
   // 조문: 조문여부 === '조문' 인 것만 실제 조문 (편·장 제목 행은 '전문')
   const articles = (root.조문?.조문단위 ?? [])

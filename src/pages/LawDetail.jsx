@@ -6,6 +6,7 @@ import { mockLaws, statusStyles } from '../data/mockLaws'
 import CategoryTag from '../components/CategoryTag'
 import { getLawDetail, transformDetail } from '../api/lawApi'
 import { usePageMeta, legislationJsonLd } from '../lib/usePageMeta'
+import { isBoilerplateBenefit } from '../lib/lawText'
 
 // ─── D-day 배너 ──────────────────────────────────────────────────
 function DdayBanner({ effectDate }) {
@@ -118,9 +119,6 @@ function SectionCard({ title, icon, children }) {
   )
 }
 
-// API가 채워 주는 "혜택"은 실제 혜택이 아니라 안내 문장이므로 화면에 내보내지 않는다.
-const BOILERPLATE_BENEFIT = /법제처 사이트를 확인하세요|법제처 원문에서 상세 내용을 확인하세요/
-
 // ─── 메인 페이지 ──────────────────────────────────────────────────
 export default function LawDetail() {
   const { id } = useParams()
@@ -219,7 +217,8 @@ export default function LawDetail() {
   const summaryParts = (law.summary ?? '').includes(' · ') ? law.summary.split(' · ') : []
   const dept = law.dept || summaryParts[0]
   const lawType = law.lawType || summaryParts[1]
-  const benefit = law.benefit && !BOILERPLATE_BENEFIT.test(law.benefit) ? law.benefit : null
+  // 실제 혜택 정보가 아니라 API 안내 문장이면 혜택 섹션을 그리지 않는다.
+  const benefit = law.benefit && !isBoilerplateBenefit(law.benefit) ? law.benefit : null
   const sourceUrl = law.sourceUrl || law.detailUrl || law.applyUrl
   const articles = (law.articles ?? []).slice(0, 5)
 
