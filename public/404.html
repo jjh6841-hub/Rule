@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>LawPing</title>
+    <meta name="robots" content="noindex" />
+    <script>
+      /*
+       * 위치: Rule 저장소의 public/404.html  →  https://jjh6841-hub.github.io/Rule/404.html
+       * (지금은 404.html 자체가 없어서 GitHub 기본 "Page not found" 페이지가 뜹니다.)
+       *
+       * GitHub Pages는 /Rule/law/123 처럼 파일이 없는 경로에 이 404.html을
+       * "HTTP 404 상태로" 돌려줍니다. 그래서 이 파일은 사용자 경험(새로고침·공유 링크)만
+       * 복구합니다. 검색 색인은 여전히 되지 않으므로, 색인까지 필요하면
+       * fixes/prerender-laws.mjs 로 실제 /Rule/law/{MST}/index.html 파일을 만들어
+       * 200 응답을 받아야 합니다.
+       *
+       * 동작: 요청 경로를 sessionStorage에 저장 → 앱 첫 화면으로 이동
+       *       → main.jsx 의 복원 코드가 경로를 되돌립니다.
+       */
+      (function () {
+        var BASE = '/Rule'; // base 경로. 설정이 바뀌면 여기도 같이 바꾸세요.
+        var path = location.pathname;
+        if (path.indexOf(BASE) === 0) path = path.slice(BASE.length);
+        try {
+          sessionStorage.setItem('spa-redirect', path + location.search + location.hash);
+        } catch (e) {}
+        location.replace(BASE + '/');
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

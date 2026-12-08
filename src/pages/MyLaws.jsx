@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import LawCard from '../components/LawCard'
 import { mockLaws } from '../data/mockLaws'
+import { usePageMeta } from '../lib/usePageMeta'
 
 // ─── 혜택 도출 로직 ──────────────────────────────────────────────
 function getPersonalizedBenefits(profile) {
@@ -154,6 +155,13 @@ export default function MyLaws() {
     const stored = localStorage.getItem('lawping_profile')
     if (stored) setProfile(JSON.parse(stored))
   }, [])
+
+  usePageMeta({
+    title: '내 맞춤 법령',
+    description:
+      '내 정보(나이·직업·주거형태·관심 분야)를 바탕으로 받을 수 있는 법령과 혜택을 정리해 보여줍니다.',
+    path: '/my-laws',
+  })
 
   // 프로필 없음
   if (!profile) {

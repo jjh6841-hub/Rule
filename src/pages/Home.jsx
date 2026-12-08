@@ -1,18 +1,22 @@
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import LawCard from '../components/LawCard'
 import { searchLaws } from '../api/lawApi'
 import { mockLaws } from '../data/mockLaws'
+import { usePageMeta } from '../lib/usePageMeta'
 
 const CATEGORIES = ['전체', '주거', '청년', '창업·사업', '의료·건강', '육아·가족', '기타']
 
+// 법제처 검색 API는 여러 단어를 AND로 해석하지 않는다("전세 임대 주거" → 0건).
+// 카테고리마다 실제로 결과가 나오는 단일 키워드를 쓴다 (2026-12-08 실측).
 const CATEGORY_QUERIES = {
   전체: '생활',
-  주거: '전세 임대 주거',
+  주거: '주택',
   청년: '청년',
-  '창업·사업': '소상공인 창업',
-  '의료·건강': '의료 건강보험',
-  '육아·가족': '육아 출산 가족',
-  기타: '행정 규정',
+  '창업·사업': '소상공인',
+  '의료·건강': '의료',
+  '육아·가족': '가족',
+  기타: '행정',
 }
 
 function Spinner() {
@@ -49,7 +53,12 @@ function ErrorState({ message, onRetry }) {
 }
 
 export default function Home() {
-  const [selectedCategory, setSelectedCategory] = useState('전체')
+  // 카테고리를 URL(?cat=주거)로 표현해 색인·공유 가능한 주제 페이지로 만든다.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const categoryFromUrl = searchParams.get('cat')
+  const [selectedCategory, setSelectedCategory] = useState(
+    CATEGORIES.includes(categoryFromUrl) ? categoryFromUrl : '전체',
+  )
   const [searchQuery, setSearchQuery] = useState('')
   const [laws, setLaws] = useState([])
   const [loading, setLoading] = useState(false)
@@ -103,6 +112,18 @@ export default function Home() {
 
   const newCount = laws.filter((l) => l.status === '신규' || l.status === '제정').length
   const changedCount = laws.filter((l) => l.status === '변경').length
+
+  usePageMeta({
+    title:
+      selectedCategory === '전체'
+        ? '내 상황에 맞는 법령·혜택 알리미'
+        : `${selectedCategory} 법령 모아보기`,
+    description:
+      selectedCategory === '전체'
+        ? '전세·청년·창업·육아·의료 등 생활 상황별 법령과 혜택을 법제처 데이터로 찾아 시행일과 원문 링크까지 한 화면에 보여줍니다.'
+        : `${selectedCategory} 관련 법령을 법제처 데이터로 모아 시행일, 소관 부처, 국가법령정보센터 원문 링크까지 확인하세요.`,
+    path: selectedCategory === '전체' ? '/' : `/?cat=${encodeURIComponent(selectedCategory)}`,
+  })
 
   return (
     <main className="max-w-[1200px] mx-auto px-6 py-8 pb-24 md:pb-8">
@@ -175,7 +196,11 @@ export default function Home() {
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
-              onClick={() => { setSelectedCategory(cat); setSearchQuery('') }}
+              onClick={() => {
+                setSelectedCategory(cat)
+                setSearchQuery('')
+                setSearchParams(cat === '전체' ? {} : { cat }, { replace: true })
+              }}
               disabled={loading}
               className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all duration-150
                 ${selectedCategory === cat

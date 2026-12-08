@@ -130,18 +130,76 @@ export async function searchLaws(query) {
 
 /**
  * 법령 상세 조회
- * @param {string} lawId 법령일련번호
+ * @param {string} mst 법령일련번호(= 검색 결과의 법령일련번호, law.id)
+ *
+ * 주의: lawService.do 는 `MST`(법령일련번호)를 받습니다. `ID`는 법령ID(예: 013784)용이라
+ *       `ID=` 로 보내면 "일치하는 법령이 없습니다"가 돌아옵니다.
  */
-export async function getLawDetail(lawId) {
+export async function getLawDetail(mst) {
   const params = new URLSearchParams({
     OC,
     target: 'law',
     type: 'JSON',
-    ID: lawId,
+    MST: mst,
   })
 
   const res = await fetch(`${BASE}/lawService.do?${params}`)
   if (!res.ok) throw new Error(`API 오류 (HTTP ${res.status})`)
 
   return res.json()
+}
+
+/**
+ * lawService.do 응답 → 상세 화면용 객체
+ * 응답 기본정보에는 법령일련번호(MST)가 없으므로 요청에 쓴 mst 를 그대로 넘겨받습니다.
+ * 응답에 실제로 있는 값만 담고, 없는 값은 빈 값으로 둡니다(지어내지 않음).
+ */
+export function transformDetail(raw, mst) {
+  const root = raw?.법령
+  if (!root) return null
+
+  const info = root.기본정보 ?? {}
+  const dept =
+    typeof info.소관부처 === 'object' ? info.소관부처?.content : info.소관부처
+  const contact = info.연락부서?.부서단위
+
+  // 제개정이유: 문단 묶음(2차원 배열). 마지막 "<법제처 제공>" 표기는 제외.
+  const reasonBlocks = root.제개정이유?.제개정이유내용 ?? []
+  const reason = (Array.isArray(reasonBlocks) ? reasonBlocks : [reasonBlocks])
+    .flat()
+    .map((s) => String(s).trim())
+    .filter((s) => s && !s.startsWith('<법제처 제공>'))
+
+  // 조문: 조문여부 === '조문' 인 것만 실제 조문 (편·장 제목 행은 '전문')
+  const articles = (root.조문?.조문단위 ?? [])
+    .filter((a) => a.조문여부 === '조문' && a.조문내용)
+    .map((a) => ({
+      no: String(a.조문번호 ?? ''),
+      branch: a.조문제목 ?? '',
+      text: String(a.조문내용).trim(),
+    }))
+
+  const amendType = info.제개정구분 ?? ''
+  const title = info.법령명_한글 ?? ''
+
+  return {
+    id: String(mst ?? ''),
+    mst: String(mst ?? ''),
+    title,
+    altTitle: info.법령명약칭 ?? '',
+    lawId: info.법령ID ?? '',
+    lawType: info.법종구분?.content ?? '',
+    dept: dept ?? '',
+    amendType,
+    status: mapStatus(amendType),
+    publishDate: formatDate(info.공포일자),
+    effectDate: formatDate(info.시행일자),
+    reason,
+    articles,
+    contact: contact
+      ? { dept: contact.부서명 ?? '', phone: contact.부서연락처 ?? '' }
+      : null,
+    sourceUrl: `https://www.law.go.kr/DRF/lawService.do?OC=${OC}&target=law&MST=${mst ?? ''}&type=HTML`,
+    tags: extractTags(title),
+  }
 }
