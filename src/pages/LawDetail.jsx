@@ -182,7 +182,7 @@ export default function LawDetail() {
           .filter(Boolean)
           .join(' · ')
       : '법령 상세 정보',
-    path: `/law/${id}`,
+    path: `/law/${id}/`,
     jsonLd: legislationJsonLd(law),
   })
 

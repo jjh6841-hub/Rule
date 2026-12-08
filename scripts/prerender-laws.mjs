@@ -224,7 +224,9 @@ async function main() {
       const p = detailToPage(raw)
       if (!p) continue
 
-      const url = `${SITE}${BASE}/law/${t.mst}`
+      // GitHub Pages 는 디렉터리 URL 을 끝 슬래시가 붙은 주소로 301 하므로,
+      // canonical·sitemap 에는 최종 주소(끝 슬래시)를 쓴다.
+      const url = `${SITE}${BASE}/law/${t.mst}/`
       const description =
         `${p.effectDate} 시행 · ${p.dept} · ${p.lawType} — ${p.title}의 개정 이유와 주요 내용, ` +
         `시행일, 담당 부서를 법제처 데이터로 확인하세요.`

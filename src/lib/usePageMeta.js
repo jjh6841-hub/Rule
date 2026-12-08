@@ -87,7 +87,7 @@ export function legislationJsonLd(law) {
     ...(law.publishDate ? { legislationDate: law.publishDate } : {}),
     jurisdiction: 'KR',
     inLanguage: 'ko',
-    url: `${ORIGIN}${BASE}/law/${law.id}`,
+    url: `${ORIGIN}${BASE}/law/${law.id}/`,
     ...(law.dept
       ? { publisher: { '@type': 'GovernmentOrganization', name: law.dept } }
       : {}),
